@@ -20,6 +20,9 @@ abstract class ApplicationTestCase extends WebTestCase
 {
     protected KernelBrowser $client;
 
+    /** The exception handler before the kernel booted: Symfony 7.4's first releases leave their own installed. */
+    private mixed $exceptionHandler = null;
+
     /**
      * @return array<string, mixed>
      */
@@ -38,11 +41,29 @@ abstract class ApplicationTestCase extends WebTestCase
 
     protected function setUp(): void
     {
+        $this->exceptionHandler = self::currentExceptionHandler();
         $this->client = static::createClient([], ['PHP_AUTH_USER' => 'admin', 'PHP_AUTH_PW' => 'admin']);
         $entityManager = static::getContainer()->get(EntityManagerInterface::class);
         self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
         new SetupCommand($entityManager)->setUp();
         $entityManager->clear();
+    }
+
+    protected function tearDown(): void
+    {
+        parent::tearDown();
+        // Bounded: a handler that cannot be removed must not loop forever.
+        for ($i = 0; $i < 8 && self::currentExceptionHandler() !== $this->exceptionHandler; ++$i) {
+            restore_exception_handler();
+        }
+    }
+
+    private static function currentExceptionHandler(): mixed
+    {
+        $handler = set_exception_handler(null);
+        set_exception_handler($handler);
+
+        return $handler;
     }
 
     protected function page(string $url): Crawler
