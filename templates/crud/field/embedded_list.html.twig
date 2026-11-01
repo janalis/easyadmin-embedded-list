@@ -1,0 +1,12 @@
+{# @var field \EasyCorp\Bundle\EasyAdminBundle\Dto\FieldDto #}
+{# The size of the collection, linked to the filtered list when the field has a `relatedUrl` custom option. #}
+{% set related_url = field.customOptions.get('relatedUrl') %}
+{% set count = field.formattedValue|length %}
+{% if 'toMany' == field.customOptions.get('associationType') %}
+    {% set count %}<span class="badge badge-secondary">{{ count }}</span>{% endset %}
+{% endif %}
+{% if related_url is not null %}
+    <a href="{{ related_url }}">{{ count }}</a>
+{% else %}
+    {{ count }}
+{% endif %}

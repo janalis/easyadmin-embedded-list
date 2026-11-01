@@ -1,0 +1,5 @@
+{# The index of a list fragment: the configured index, without the action-confirmation modal, whose <form> cannot
+   nest in the edit form around the list. The list's confirmations use the modal of the page. #}
+{% extends embedded_list_parent %}
+
+{% block delete_form %}{% endblock %}

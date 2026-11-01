@@ -1,0 +1,7 @@
+{# The placeholder of an embedded list, filled by embedded-list.js. #}
+{% block embedded_list_widget -%}
+    {%- if embedded_list_url -%}
+        <div class="field-embedded-list" data-src="{{ embedded_list_url }}" data-ea-fragment-header="{{ embedded_list_header }}"
+            {%- if embedded_list_inline_actions %} data-ea-inline-actions{% endif %}></div>
+    {%- endif -%}
+{%- endblock embedded_list_widget %}
