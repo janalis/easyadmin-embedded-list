@@ -1,0 +1,51 @@
+name: Bug report
+description: Something that goes wrong in an embedded list, its row actions or the installation.
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - The list URL (wrong or missing list)
+        - The fragment (layout, modals, filters, batch actions)
+        - Navigation in a list (pagination, sorting, forms)
+        - Row actions and confirmations
+        - Session and CSRF
+        - Installation and configuration
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, in order, and what the page showed. Include errors from the browser console and the response of the list request.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      description: The smallest entities and CRUD controllers that show it, and your `easyadmin_embedded_list` configuration.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: janalis/easyadmin-embedded-list, PHP, Symfony, EasyAdmin, Doctrine ORM.
+      placeholder: "easyadmin-embedded-list 0.1.0, PHP 8.5, Symfony 8.1, EasyAdmin 5.8, ORM 3.5"
+    validations:
+      required: true
+  - type: input
+    id: browsers
+    attributes:
+      label: Browsers
+      placeholder: Firefox 140 and Chrome 141 on macOS

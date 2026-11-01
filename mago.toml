@@ -1,0 +1,41 @@
+php-version = "8.4.0"
+
+[source]
+paths = ["src", "tests", "config", "tools"]
+includes = ["vendor"]
+# Generated files: the reference a debug kernel dumps and the test application's installed assets.
+excludes = ["tests/Application/config/reference.php", "tests/Application/public/bundles"]
+
+[formatter]
+print-width = 120
+
+[linter]
+integrations = ["symfony", "phpunit"]
+
+# Keep formatting policy separate from heuristic complexity estimates.
+[linter.rules.kan-defect]
+enabled = false
+[linter.rules.halstead]
+enabled = false
+[linter.rules.literal-named-argument]
+enabled = false
+[linter.rules.no-boolean-flag-parameter]
+enabled = false
+[linter.rules.assertion-style]
+style = "self"
+# Test kernels and fixtures carry throwaway secrets.
+[linter.rules.no-literal-password]
+exclude = ["tests/"]
+# Assertions read clearly from their values; `else` and `isset()` are idiomatic here.
+[linter.rules.assert-description]
+enabled = false
+[linter.rules.no-else-clause]
+enabled = false
+[linter.rules.no-isset]
+enabled = false
+# A test class holds one scenario per method.
+[linter.rules.too-many-methods]
+exclude = ["tests/"]
+# The release tool, shared with the other janalis bundles: one class for one command line.
+[linter.rules.cyclomatic-complexity]
+exclude = ["tools/"]

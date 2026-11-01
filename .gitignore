@@ -1,0 +1,14 @@
+/vendor/
+/var/
+/node_modules/
+/.phpunit.cache/
+/phpunit.xml
+/infection.json5
+/mago.local.toml
+/auth.json
+/coverage/
+# Written by Symfony 8 when a debug kernel boots.
+/tests/Application/config/reference.php
+/tests/Application/public/bundles/
+/test-results/
+/playwright-report/

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://janalis.github.io/easyadmin-embedded-list/
+    about: Installation, configuration, computed collections, row actions and JavaScript events.
+  - name: Questions and ideas
+    url: https://github.com/janalis/easyadmin-embedded-list/discussions
+    about: Ask how to do something or discuss an idea before opening an issue.

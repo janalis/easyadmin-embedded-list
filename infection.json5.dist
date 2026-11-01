@@ -1,0 +1,25 @@
+{
+    "$schema": "vendor/infection/infection/resources/schema.json",
+    "source": {
+        "directories": ["src", "tools"],
+        // The release tool's entry script only calls ReleasePrep and exit().
+        "excludes": ["relprep.php"]
+    },
+    // Every PHPUnit suite kills mutants: the unit tests and the bundle inside the EasyAdmin test application.
+    "testFrameworkOptions": "--testsuite=unit,functional,tools",
+    "initialTestsPhpOptions": "-d pcov.enabled=1 -d pcov.directory=.",
+    "threads": "max",
+    "timeout": 60,
+    "tmpDir": "var/infection/tmp",
+    "logs": {
+        "text": "var/infection/infection.log",
+        "html": "var/infection/infection.html",
+        "summary": "var/infection/summary.log"
+    },
+    "mutators": {
+        "@default": true
+    },
+    // Every mutant is killed. The few equivalent ones carry an @infection-ignore-all naming why no test can tell them apart.
+    "minMsi": 100,
+    "minCoveredMsi": 100
+}

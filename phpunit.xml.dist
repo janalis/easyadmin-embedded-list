@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/12.5/phpunit.xsd"
+         bootstrap="vendor/autoload.php" cacheDirectory=".phpunit.cache"
+         failOnWarning="true" failOnRisky="true" failOnDeprecation="true"
+         requireCoverageMetadata="true" beStrictAboutCoverageMetadata="true">
+    <testsuites>
+        <testsuite name="unit"><directory>tests/Unit</directory></testsuite>
+        <!-- The bundle inside the EasyAdmin test application of tests/Application, on SQLite. -->
+        <testsuite name="functional"><directory>tests/Functional</directory></testsuite>
+        <testsuite name="tools"><directory>tests/Tools</directory></testsuite>
+    </testsuites>
+    <source ignoreIndirectDeprecations="true">
+        <include><directory>src</directory><directory>tools</directory></include>
+        <!-- The release tool's two-line entry script: it calls exit(), so only its subprocess test runs it. -->
+        <exclude><file>tools/relprep.php</file></exclude>
+    </source>
+</phpunit>

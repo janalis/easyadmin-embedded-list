@@ -1,0 +1,41 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.4.15/schema.json",
+  "files": {
+    "includes": [
+      "**",
+      "!.*",
+      "!node_modules",
+      "!var",
+      "!vendor",
+      "!composer.lock",
+      "!composer.json",
+      "!tests/Application/config/reference.php",
+      "!tests/Application/public/bundles",
+      "!docs/.vitepress/dist",
+      "!docs/.vitepress/cache",
+      "!docs/node_modules",
+      "!test-results",
+      "!playwright-report"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "lineWidth": 120,
+    "indentWidth": 2,
+    "indentStyle": "space"
+  },
+  "javascript": {
+    "formatter": {
+      "semicolons": "always",
+      "quoteStyle": "single",
+      "trailingCommas": "es5"
+    }
+  },
+  "linter": {
+    "rules": {
+      "suspicious": {
+        "noDuplicateProperties": "off"
+      }
+    }
+  }
+}

@@ -1,0 +1,81 @@
+{
+    "name": "janalis/easyadmin-embedded-list",
+    "description": "Embedded lists for EasyAdmin forms: show a related entity's own CRUD index, paginated, sortable and filterable, inside an edit form.",
+    "type": "symfony-bundle",
+    "license": "MIT",
+    "keywords": [
+        "easyadmin",
+        "embedded-list",
+        "sublist",
+        "crud",
+        "symfony-bundle"
+    ],
+    "homepage": "https://github.com/janalis/easyadmin-embedded-list",
+    "support": {
+        "issues": "https://github.com/janalis/easyadmin-embedded-list/issues",
+        "source": "https://github.com/janalis/easyadmin-embedded-list"
+    },
+    "require": {
+        "php": "^8.4",
+        "doctrine/orm": "^3.3",
+        "easycorp/easyadmin-bundle": "^5.6",
+        "symfony/asset-mapper": "^7.4 || ^8.0",
+        "symfony/config": "^7.4 || ^8.0",
+        "symfony/dependency-injection": "^7.4 || ^8.0",
+        "symfony/event-dispatcher": "^7.4 || ^8.0",
+        "symfony/form": "^7.4 || ^8.0",
+        "symfony/framework-bundle": "^7.4 || ^8.0",
+        "symfony/http-foundation": "^7.4 || ^8.0",
+        "symfony/http-kernel": "^7.4 || ^8.0",
+        "symfony/options-resolver": "^7.4 || ^8.0",
+        "symfony/twig-bundle": "^7.4 || ^8.0",
+        "twig/twig": "^3.12"
+    },
+    "require-dev": {
+        "carthage-software/mago": "^1.30",
+        "doctrine/doctrine-bundle": "^2.13 || ^3.0",
+        "infection/infection": "^0.35.8",
+        "phpunit/phpunit": "^12.5",
+        "symfony/browser-kit": "^7.4 || ^8.0",
+        "symfony/css-selector": "^7.4 || ^8.0",
+        "symfony/security-bundle": "^7.4 || ^8.0",
+        "symfony/security-csrf": "^7.4 || ^8.0",
+        "symfony/translation": "^7.4 || ^8.0",
+        "symfony/yaml": "^7.4 || ^8.0"
+    },
+    "suggest": {
+        "symfony/security-csrf": "Keeps the CSRF tokens a list renders out of the session"
+    },
+    "autoload": {
+        "psr-4": {
+            "Janalis\\EasyAdminEmbeddedList\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Janalis\\EasyAdminEmbeddedList\\Tests\\Application\\": "tests/Application/src/",
+            "Janalis\\EasyAdminEmbeddedList\\Tests\\": "tests/",
+            "Janalis\\EasyAdminEmbeddedList\\Tools\\": "tools/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "infection/extension-installer": true
+        }
+    },
+    "scripts": {
+        "format": "mago fmt",
+        "format:check": "mago fmt --check",
+        "lint": "mago lint",
+        "analyze": "mago analyze",
+        "test": "phpunit",
+        "verify": [
+            "@composer validate --strict",
+            "@format:check",
+            "@lint",
+            "@analyze",
+            "@test"
+        ]
+    }
+}

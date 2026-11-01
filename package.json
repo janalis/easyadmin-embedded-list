@@ -1,0 +1,20 @@
+{
+  "name": "@janalis/easyadmin-embedded-list",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "lint": "biome check",
+    "lint:fix": "biome check --write --unsafe",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.4.15",
+    "@playwright/test": "1.59.1",
+    "@vitest/coverage-v8": "^5.0.4",
+    "jsdom": "^26.1.0",
+    "vitest": "^5.0.4"
+  }
+}
