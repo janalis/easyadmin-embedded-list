@@ -10,16 +10,22 @@ use Janalis\EasyAdminEmbeddedList\Tests\Application\Entity\Author;
 use Janalis\EasyAdminEmbeddedList\Tests\Application\Entity\Book;
 use Janalis\EasyAdminEmbeddedList\Tests\Application\Entity\Review;
 use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Output\OutputInterface;
 
 /** Recreates the schema with two authors: Ada with five books (two pages), Grace with one. */
 #[AsCommand('app:setup')]
-final readonly class SetupCommand
+final class SetupCommand extends Command
 {
     public function __construct(
-        private EntityManagerInterface $entityManager,
-    ) {}
+        private readonly EntityManagerInterface $entityManager,
+    ) {
+        parent::__construct();
+    }
 
-    public function __invoke(): int
+    /** Also called directly by the functional tests, before each one. */
+    public function setUp(): void
     {
         $tool = new SchemaTool($this->entityManager);
         $metadata = $this->entityManager->getMetadataFactory()->getAllMetadata();
@@ -37,7 +43,12 @@ final readonly class SetupCommand
         }
         $this->entityManager->persist(new Book('Compilers', $grace));
         $this->entityManager->flush();
+    }
 
-        return 0;
+    protected function execute(InputInterface $input, OutputInterface $output): int
+    {
+        $this->setUp();
+
+        return self::SUCCESS;
     }
 }

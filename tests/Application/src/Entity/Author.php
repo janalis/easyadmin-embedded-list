@@ -27,21 +27,21 @@ class Author
     }
 
     /**
-     * The reviews of the author's books: Doctrine does not map them on the author.
+     * The reviews of the author's books: Doctrine does not map them on the author. A getter, not a property
+     * hook: an entity with hooks needs native lazy objects, which the oldest supported ORM lacks.
      *
-     * @var list<Review>
+     * @return list<Review>
      */
-    public array $reviews {
-        get {
-            $reviews = [];
-            foreach ($this->books as $book) {
-                foreach ($book->reviews as $review) {
-                    $reviews[] = $review;
-                }
+    public function getReviews(): array
+    {
+        $reviews = [];
+        foreach ($this->books as $book) {
+            foreach ($book->reviews as $review) {
+                $reviews[] = $review;
             }
-
-            return $reviews;
         }
+
+        return $reviews;
     }
 
     public function __toString(): string

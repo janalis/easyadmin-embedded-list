@@ -33,7 +33,7 @@ abstract class ApplicationTestCase extends WebTestCase
      */
     protected static function createKernel(array $options = []): KernelInterface
     {
-        return new Kernel('test', true, static::bundleConfig());
+        return new Kernel('test', false, static::bundleConfig());
     }
 
     protected function setUp(): void
@@ -41,7 +41,7 @@ abstract class ApplicationTestCase extends WebTestCase
         $this->client = static::createClient([], ['PHP_AUTH_USER' => 'admin', 'PHP_AUTH_PW' => 'admin']);
         $entityManager = static::getContainer()->get(EntityManagerInterface::class);
         self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
-        new SetupCommand($entityManager)();
+        new SetupCommand($entityManager)->setUp();
         $entityManager->clear();
     }
 
