@@ -19,6 +19,11 @@ list.dispatchEvent(new Event('ea.embedded-list.reload'));
 
 A new load of a list aborts the one still pending for it: the latest wins.
 
+Only the application's own pages are loaded in place. Links in the row
+actions (`.actions`), links with a `target`, and links and forms to another
+origin are left to the browser, and `loadFragment()` refuses a URL of
+another origin.
+
 ## Markup
 
 | Selector | Meaning |
@@ -32,5 +37,5 @@ A new load of a list aborts the one still pending for it: the latest wins.
 
 ## Exports
 
-The module exports `init()`, `loadFragment(list, url)`, the event names
+The module exports `init()`, `loadFragment(list, url)`, `sameOrigin(url)`, the event names
 `REFRESHED` and `RELOAD`, and `DEFAULT_HEADER`.

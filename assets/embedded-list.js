@@ -4,7 +4,8 @@
  * The form renders `<div class="field-embedded-list" data-src="URL"></div>` with nothing in it. This module
  * fetches the URL with the fragment header (`data-ea-fragment-header`, `X-EA-Fragment` by default), puts the
  * response in the placeholder, and keeps the list's own navigation (pagination, sorting, search) inside it, so the
- * page around it never reloads. Links in the row actions (`.actions`) are left alone: they open other pages.
+ * page around it never reloads. Links in the row actions (`.actions`), links that open elsewhere (`target`) and links
+ * and forms to another origin are left to the browser: only the application's own pages are loaded in place.
  *
  * A new load of a list aborts the one still pending for it: the latest navigation wins.
  *
@@ -39,13 +40,22 @@ const inflight = new WeakMap();
 let pending = null;
 let modalDefaults = null;
 
+/** Whether `url` is a page of this application: only those are fetched and put in the page. */
+export function sameOrigin(url) {
+  return new URL(url, window.location.href).origin === window.location.origin;
+}
+
 export async function loadFragment(list, url) {
+  if (!sameOrigin(url)) {
+    throw new Error(`An embedded list only loads pages of its application, not ${url}.`);
+  }
   inflight.get(list)?.abort();
   const controller = new AbortController();
   inflight.set(list, controller);
   try {
     const response = await fetch(url, {
       headers: { [list.dataset.eaFragmentHeader || DEFAULT_HEADER]: '1' },
+      credentials: 'same-origin',
       signal: controller.signal,
     });
     const html = await response.text();
@@ -72,7 +82,7 @@ export async function loadFragment(list, url) {
 
 export function bindNavigation(list) {
   for (const link of list.querySelectorAll('a:not([data-ea-fragment-bound])')) {
-    if (link.closest('.actions')) {
+    if (link.closest('.actions') || link.hasAttribute('target') || !sameOrigin(link.href)) {
       continue;
     }
     link.dataset.eaFragmentBound = 'true';
@@ -84,6 +94,9 @@ export function bindNavigation(list) {
   }
 
   for (const form of list.querySelectorAll('form:not([data-ea-fragment-bound])')) {
+    if (!sameOrigin(form.getAttribute('action') || list.dataset.src)) {
+      continue;
+    }
     form.dataset.eaFragmentBound = 'true';
     form.addEventListener('submit', (event) => {
       event.preventDefault();

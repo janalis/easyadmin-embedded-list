@@ -90,6 +90,7 @@ describe('loading a list', () => {
     expect(fetch.mock.calls[0][1].headers).toEqual({ 'X-List': '1' });
     expect(fetch.mock.calls[1][1].headers).toEqual({ [DEFAULT_HEADER]: '1' });
     expect(fetch.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
+    expect(fetch.mock.calls[0][1].credentials).toBe('same-origin');
     expect(list.querySelector('#next')).not.toBeNull();
     expect(list.dataset.loaded).toBe('true');
     expect(list.dataset.eaFragmentInitialised).toBe('true');
@@ -180,6 +181,34 @@ describe('navigating in a list', () => {
     expect(list.querySelector('#next').dataset.eaFragmentBound).toBe('true');
     expect(list.querySelector('#edit').dataset.eaFragmentBound).toBeUndefined();
     document.removeEventListener('click', outside);
+  });
+
+  it('leaves links and forms to other origins, and links that open elsewhere, to the browser', async () => {
+    const list = placeholder();
+    fetch.mockImplementation(() =>
+      respond(`<a href="https://example.org/book" id="away">Away</a>
+        <a href="//example.org/book" id="relative-away">Away</a>
+        <a href="/admin/book/1" target="_blank" id="tab">Tab</a>
+        <a href="http://localhost/admin/book?page=2" id="absolute">Here</a>
+        <form action="https://example.org/search" id="search-away"></form>`)
+    );
+    await loadFragment(list, list.dataset.src);
+
+    expect(list.querySelector('#away').dataset.eaFragmentBound).toBeUndefined();
+    expect(list.querySelector('#relative-away').dataset.eaFragmentBound).toBeUndefined();
+    expect(list.querySelector('#tab').dataset.eaFragmentBound).toBeUndefined();
+    expect(list.querySelector('#search-away').dataset.eaFragmentBound).toBeUndefined();
+    expect(list.querySelector('#absolute').dataset.eaFragmentBound).toBe('true');
+  });
+
+  it('never fetches a page of another origin', async () => {
+    const list = placeholder();
+
+    await expect(loadFragment(list, 'https://example.org/admin/book')).rejects.toThrow(
+      'only loads pages of its application'
+    );
+    expect(fetch).not.toHaveBeenCalled();
+    expect(list.innerHTML).toBe('');
   });
 
   it('submits its forms as a load of their query', async () => {

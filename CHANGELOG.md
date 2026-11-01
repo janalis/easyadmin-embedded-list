@@ -18,7 +18,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   `X-EA-Fragment: 1` header renders its action without the dashboard
   layout, and an index without the confirmation modal, whose form cannot
   nest in the edit form, and without its filters and batch actions.
-- `embedded-list.js`: loads each list, keeps its links and forms inside it,
+- `embedded-list.js`: loads each list, keeps its links and forms to the
+  application's own pages inside it,
   aborts a load superseded by a newer one, binds the confirmation modal to
   the row actions it brings, runs a confirmed delete in place and reloads
   the list, and keeps a cancelled confirmation of the page from running with
