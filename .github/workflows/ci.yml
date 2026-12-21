@@ -23,7 +23,7 @@ jobs:
           # The oldest EasyAdmin the bundle supports: its fragment layout reads EasyAdmin's internals.
           - php: '8.4'
             symfony: '7.4.*'
-            easyadmin: '5.6.*'
+            easyadmin: '5.10.*'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
