@@ -23,6 +23,7 @@ return static function (ContainerConfigurator $container): void {
             service(AdminControllerRegistryInterface::class),
             param('easyadmin_embedded_list.fragment.header'),
             param('easyadmin_embedded_list.inline_actions'),
+            service('security.csrf.token_manager')->nullOnInvalid(),
         ])
         ->tag('form.type');
 

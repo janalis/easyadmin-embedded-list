@@ -211,13 +211,26 @@ export function runConfirmed(action) {
     const form = document.querySelector('#action-confirmation-form');
     form.setAttribute('action', formAction);
     const list = action.closest(LIST_SELECTOR);
+    // EasyAdmin checks a delete against its own controller's token, which the list carries; the page's form holds
+    // the token of the edited entity's controller.
+    const token = list?.dataset.eaDeleteToken;
     if (!list?.hasAttribute('data-ea-inline-actions')) {
+      const input = form.querySelector('input[name="token"]');
+      if (token && input) {
+        input.value = token;
+      }
       form.submit();
 
       return Promise.resolve();
     }
 
-    return fetch(formAction, { method: 'POST', body: new FormData(form) })
+    // A copy of the form's data: the page's own delete keeps its token.
+    const body = new FormData(form);
+    if (token) {
+      body.set('token', token);
+    }
+
+    return fetch(formAction, { method: 'POST', body })
       .then((response) => {
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}`);

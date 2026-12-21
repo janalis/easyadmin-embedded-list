@@ -5,6 +5,23 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- A row deleted from a list on EasyAdmin 5.10.1 and later: EasyAdmin checks a
+  delete against `ea-delete-<crud-controller-fqcn>`, and the confirmation
+  form of the page carries the edited entity's controller's token, so the
+  delete was refused. The placeholder now carries the token of the list's
+  own controller (`data-ea-delete-token`), minted by the edit page, and a
+  confirmed delete posts it.
+- The CSRF tokens of a list's boolean toggles are checked by origin again on
+  EasyAdmin 5.10.1 and later, which names them
+  `ea-toggle-<crud-controller-fqcn>-<property>`: `ea-toggle-` joins the
+  default `stateless_csrf_token_prefixes`.
+
+### Changed
+
+- Requires EasyAdmin 5.10.1 or later.
+
 ## [0.1.0] - 2026-11-02
 
 ### Added

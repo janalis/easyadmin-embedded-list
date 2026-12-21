@@ -82,6 +82,39 @@ final class EmbeddedListTest extends ApplicationTestCase
         self::assertCount(1, $list->filter('.action-delete[data-action-confirmation="true"]')->first());
     }
 
+    /**
+     * EasyAdmin checks a delete against `ea-delete-<crud-controller-fqcn>`: the page's confirmation form carries the
+     * edited entity's controller's token, the placeholder the one of the listed entities' controller.
+     */
+    public function testARowDeletesWithTheTokenOfItsListNotTheOneOfThePage(): void
+    {
+        $page = $this->page('/admin/author/1/edit');
+        $listToken = (string) $page->filter('div.field-embedded-list[data-src]')->first()->attr('data-ea-delete-token');
+        $pageToken = (string) $page->filter('#action-confirmation-form input[name="token"]')->attr('value');
+        self::assertNotSame('', $listToken);
+        self::assertNotSame($pageToken, $listToken);
+        $url = $this->lists($page)['books'];
+        $delete = (string) $this->fragment($url)->filter('tbody tr[data-id="1"] .action-delete')->attr('formaction');
+
+        $this->client->request('POST', $delete, ['token' => $pageToken]);
+        self::assertSame(['1', '2', '3'], $this->rowIds($url));
+
+        $this->client->request('POST', $delete, ['token' => $listToken]);
+        // The list shows three rows a page: the author's fourth book moves up.
+        self::assertSame(['2', '3', '4'], $this->rowIds($url));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function rowIds(string $url): array
+    {
+        return $this
+            ->fragment($url)
+            ->filter('tbody tr[data-id]')
+            ->each(static fn($row): string => (string) $row->attr('data-id'));
+    }
+
     public function testAListUrlOpenedOnItsOwnIsTheFullPage(): void
     {
         $page = $this->page($this->lists($this->page('/admin/author/1/edit'))['books']);

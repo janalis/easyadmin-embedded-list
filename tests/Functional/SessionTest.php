@@ -58,6 +58,11 @@ final class SessionTest extends ApplicationTestCase
         self::assertInstanceOf(StatelessListCsrfTokenManager::class, $manager);
 
         self::assertSame('csrf-token', $manager->getToken('ea-toggle')->getValue());
+        // EasyAdmin 5.10.1 and later: a toggle's id names its controller and property.
+        self::assertSame(
+            'csrf-token',
+            $manager->getToken('ea-toggle-App\Controller\Admin\BookCrudController-published')->getValue(),
+        );
         self::assertSame('csrf-token', $manager->getToken('ea-batch-action-batchDelete-App\Entity\Book')->getValue());
     }
 }

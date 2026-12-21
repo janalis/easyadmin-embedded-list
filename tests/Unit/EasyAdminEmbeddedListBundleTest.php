@@ -41,7 +41,7 @@ final class EasyAdminEmbeddedListBundleTest extends TestCase
             'easyadmin_embedded_list.inline_actions' => true,
             'easyadmin_embedded_list.session.enabled' => true,
             'easyadmin_embedded_list.session.stateless_csrf_token_ids' => ['ea-toggle'],
-            'easyadmin_embedded_list.session.stateless_csrf_token_prefixes' => ['ea-batch-action-'],
+            'easyadmin_embedded_list.session.stateless_csrf_token_prefixes' => ['ea-toggle-', 'ea-batch-action-'],
         ];
 
         foreach ($expected as $name => $value) {

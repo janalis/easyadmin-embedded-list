@@ -34,7 +34,7 @@ On index and detail pages, the field shows the size of the collection.
 
 - PHP 8.4 or later
 - Symfony 7.4 or 8
-- EasyAdmin 5.6 or later
+- EasyAdmin 5.10.1 or later
 - Doctrine ORM 3
 - AssetMapper, which serves the bundle's script
 - The target CRUD controller filters on the association back to the edited

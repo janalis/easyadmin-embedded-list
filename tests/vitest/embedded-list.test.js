@@ -404,6 +404,48 @@ describe('running a confirmed action', () => {
     return { list, action: list.querySelector('[data-action]') };
   }
 
+  it("posts the list's delete token, and leaves the page form's own", async () => {
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<form id="action-confirmation-form"><input name="token" value="page-token"></form>'
+    );
+    const list = placeholder('data-ea-inline-actions data-ea-delete-token="list-token"');
+    list.innerHTML = '<a data-action formaction="/delete">x</a>';
+    await runConfirmed(list.querySelector('[data-action]'));
+
+    expect(fetch.mock.calls[0][1].body.get('token')).toBe('list-token');
+    expect(document.querySelector('#action-confirmation-form input[name="token"]').value).toBe('page-token');
+  });
+
+  it("submits the list's delete token when the action leaves the page", async () => {
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<form id="action-confirmation-form"><input name="token" value="page-token"></form>'
+    );
+    const list = placeholder('data-ea-delete-token="list-token"');
+    list.innerHTML = '<a data-action formaction="/delete">x</a>';
+    await runConfirmed(list.querySelector('[data-action]'));
+
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(submit.mock.contexts[0].querySelector('input[name="token"]').value).toBe('list-token');
+  });
+
+  it("keeps the page form's token for a list without one", async () => {
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<form id="action-confirmation-form"><input name="token" value="page-token"></form>'
+    );
+    const inPlace = placeholder('data-ea-inline-actions');
+    inPlace.innerHTML = '<a data-action formaction="/delete">x</a>';
+    await runConfirmed(inPlace.querySelector('[data-action]'));
+    expect(fetch.mock.calls[0][1].body.get('token')).toBe('page-token');
+
+    const leaving = placeholder('');
+    leaving.innerHTML = '<a data-action formaction="/delete">x</a>';
+    await runConfirmed(leaving.querySelector('[data-action]'));
+    expect(submit.mock.contexts[0].querySelector('input[name="token"]').value).toBe('page-token');
+  });
+
   it('falls back to the page form when the action fails, or fails to answer', async () => {
     const { action } = inList('<a data-action formaction="/delete">x</a>');
     fetch.mockImplementationOnce(() => respond('conflict', false));

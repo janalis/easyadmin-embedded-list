@@ -10,7 +10,10 @@ the page loads, so `embedded-list.js` binds the buttons of each list it
 loads. The modal is the page's: the edit page renders it outside its form.
 
 A confirmed POST action, such as a delete, runs in place: the script posts
-the page's confirmation form (its `ea-delete` token) to the action's URL with
+the page's confirmation form to the action's URL, with the delete token of
+the list's own CRUD controller (EasyAdmin checks a delete against
+`ea-delete-<crud-controller-fqcn>`, and the page's form carries the edited
+entity's), with
 `fetch`, then reloads the list. When the action fails (EasyAdmin answers 409
 when a delete breaks a foreign key), the script submits the form instead, so
 the error page shows. With `inline_actions: false`, every confirmed action

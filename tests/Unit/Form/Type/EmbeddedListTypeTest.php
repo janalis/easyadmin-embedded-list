@@ -25,6 +25,8 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Security\Csrf\CsrfToken;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
 #[CoversClass(EmbeddedListType::class)]
 final class EmbeddedListTypeTest extends TestCase
@@ -89,6 +91,38 @@ final class EmbeddedListTypeTest extends TestCase
 
         $view = $this->view($this->form(new ArrayCollection()), ['inline_actions' => false]);
         self::assertFalse($view->vars['embedded_list_inline_actions']);
+    }
+
+    /** EasyAdmin checks a delete against `ea-delete-<crud-controller-fqcn>`: the listed entities' controller. */
+    public function testTheViewCarriesTheDeleteTokenOfTheListedEntitiesController(): void
+    {
+        $manager = $this->createMock(CsrfTokenManagerInterface::class);
+        $manager
+            ->expects(self::once())
+            ->method('getToken')
+            ->with('ea-delete-' . self::CONTROLLER)
+            ->willReturn(new CsrfToken('ea-delete-' . self::CONTROLLER, 'book-token'));
+        $mapping = new OneToManyAssociationMapping('books', WithGetter::class, Name::class);
+        $mapping->mappedBy = 'author';
+
+        $view = $this->view($this->form($this->collection($mapping, new WithGetter(81))), csrfTokenManager: $manager);
+
+        self::assertSame('book-token', $view->vars['embedded_list_delete_token']);
+    }
+
+    public function testWithoutAListOrATokenManagerTheViewCarriesNoDeleteToken(): void
+    {
+        $manager = $this->createMock(CsrfTokenManagerInterface::class);
+        $manager->expects(self::never())->method('getToken');
+        $view = $this->view($this->form(new ArrayCollection()), csrfTokenManager: $manager);
+        self::assertNull($view->vars['embedded_list_url']);
+        self::assertNull($view->vars['embedded_list_delete_token']);
+
+        $mapping = new OneToManyAssociationMapping('books', WithGetter::class, Name::class);
+        $mapping->mappedBy = 'author';
+        $view = $this->view($this->form($this->collection($mapping, new WithGetter(81))));
+        self::assertSame('url:author=81', $view->vars['embedded_list_url']);
+        self::assertNull($view->vars['embedded_list_delete_token']);
     }
 
     public function testAnInverseSideFiltersOnTheAssociationItIsMappedBy(): void
@@ -204,13 +238,14 @@ final class EmbeddedListTypeTest extends TestCase
         string $header = 'X-EA-Fragment',
         bool $inlineActions = true,
         ?string $controller = self::CONTROLLER,
+        ?CsrfTokenManagerInterface $csrfTokenManager = null,
     ): EmbeddedListType {
         $registry = $this->createStub(AdminControllerRegistryInterface::class);
         $registry
             ->method('findCrudControllerByEntity')
             ->willReturnCallback(static fn(string $entity): ?string => Name::class === $entity ? $controller : null);
 
-        return new EmbeddedListType($this->generator(), $registry, $header, $inlineActions);
+        return new EmbeddedListType($this->generator(), $registry, $header, $inlineActions, $csrfTokenManager);
     }
 
     /**
@@ -307,8 +342,9 @@ final class EmbeddedListTypeTest extends TestCase
         array $options = [],
         string $header = 'X-EA-Fragment',
         ?string $controller = self::CONTROLLER,
+        ?CsrfTokenManagerInterface $csrfTokenManager = null,
     ): FormView {
-        $type = $this->type($header, controller: $controller);
+        $type = $this->type($header, controller: $controller, csrfTokenManager: $csrfTokenManager);
         $resolver = new OptionsResolver();
         $type->configureOptions($resolver);
         $view = new FormView();

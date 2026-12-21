@@ -28,7 +28,7 @@ easyadmin_embedded_list:
         enabled: true
         # CSRF tokens a list mints that are checked by origin instead of the session.
         stateless_csrf_token_ids: [ea-toggle]
-        stateless_csrf_token_prefixes: [ea-batch-action-]
+        stateless_csrf_token_prefixes: [ea-toggle-, ea-batch-action-]
 ```
 
 Each option is also a container parameter, named by its path:

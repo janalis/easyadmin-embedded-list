@@ -51,7 +51,7 @@ author, you see and manage their books as the book index shows them.
 composer require janalis/easyadmin-embedded-list
 ```
 
-Requires PHP 8.4+, Symfony 7.4 or 8, EasyAdmin 5.6+, Doctrine ORM 3 and
+Requires PHP 8.4+, Symfony 7.4 or 8, EasyAdmin 5.10.1+, Doctrine ORM 3 and
 AssetMapper.
 
 ## Quick start

@@ -11,12 +11,15 @@ response, which would take the lock again and write a stale token over a
 concurrent sign-in.
 
 A list still mints CSRF tokens while it renders: for its boolean toggles
-(`ea-toggle`) and its batch actions (`ea-batch-action-<action>-<entity>`).
+(`ea-toggle-<crud-controller-fqcn>-<property>`) and its batch actions
+(`ea-batch-action-<action>-<entity>`).
 Stored in the session, they would reopen it. The bundle decorates
 `security.csrf.token_manager` so that those ids are checked by origin
 (Symfony's `SameOriginCsrfTokenManager`: the `Origin`, `Referer` and
-`Sec-Fetch-Site` headers) instead. Every other id, `ea-delete` included,
-stays with your token manager.
+`Sec-Fetch-Site` headers) instead. Every other id stays with your token
+manager, the delete token of a list (`ea-delete-<crud-controller-fqcn>`)
+included: the edit page mints it, while its session is open, and puts it on
+the list's placeholder.
 
 `framework.csrf_protection.stateless_token_ids` takes exact ids, and a batch
 id carries its action and entity, hence the prefixes.

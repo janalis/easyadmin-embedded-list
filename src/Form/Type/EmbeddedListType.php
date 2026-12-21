@@ -13,6 +13,7 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
 /**
  * Renders an empty placeholder carrying the URL of the list: the target CRUD controller's index, filtered on the
@@ -22,6 +23,11 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  * on the target side. A collection Doctrine does not map takes both from the field's options, and the edited
  * entity from the parent form. The edited entity needs a single identifier, read from `getId()` or a public `id`
  * property; without one (a new entity), nothing is rendered.
+ *
+ * The placeholder also carries the delete token of the target controller: EasyAdmin checks a delete against
+ * `ea-delete-<crud-controller-fqcn>`, and the confirmation form a row's delete posts is the page's, whose token
+ * is the edited entity's controller's. It is minted here, while the page's session is open, not in the fragment,
+ * which has released it.
  */
 final class EmbeddedListType extends AbstractType
 {
@@ -30,6 +36,7 @@ final class EmbeddedListType extends AbstractType
         private readonly AdminControllerRegistryInterface $controllerRegistry,
         private readonly string $fragmentHeader,
         private readonly bool $inlineActions,
+        private readonly ?CsrfTokenManagerInterface $csrfTokenManager = null,
     ) {}
 
     public function getBlockPrefix(): string
@@ -56,20 +63,26 @@ final class EmbeddedListType extends AbstractType
     {
         $view->vars['embedded_list_header'] = $this->fragmentHeader;
         $view->vars['embedded_list_inline_actions'] = $options['inline_actions'];
-        $view->vars['embedded_list_url'] = $this->url($form, $options);
-    }
+        $view->vars['embedded_list_url'] = null;
+        $view->vars['embedded_list_delete_token'] = null;
 
-    /**
-     * @param array<array-key, mixed> $options
-     */
-    private function url(FormInterface $form, array $options): ?string
-    {
         $target = $this->target($form->getData(), $form, $options);
         $id = null === $target ? null : self::identifierOf($target['owner']);
         if (null === $target || null === $id) {
-            return null;
+            return;
         }
 
+        $view->vars['embedded_list_url'] = $this->url($target, $id);
+        $view->vars['embedded_list_delete_token'] = $this->csrfTokenManager
+            ?->getToken('ea-delete-' . $target['controller'])
+            ->getValue();
+    }
+
+    /**
+     * @param array{owner: object, controller: string, filter: string} $target
+     */
+    private function url(array $target, string $id): string
+    {
         return $this->adminUrlGenerator
             ->unsetAll()
             ->setController($target['controller'])

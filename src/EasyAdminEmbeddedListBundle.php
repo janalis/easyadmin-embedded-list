@@ -92,7 +92,8 @@ final class EasyAdminEmbeddedListBundle extends AbstractBundle
             )
             ->scalarPrototype()
             ->end()
-            ->defaultValue(['ea-batch-action-'])
+            // EasyAdmin 5.10.1 and later name a toggle's controller and property in its id: ea-toggle-<fqcn>-<property>.
+            ->defaultValue(['ea-toggle-', 'ea-batch-action-'])
             ->end()
             ->end()
             ->end()
