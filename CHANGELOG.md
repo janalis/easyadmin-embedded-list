@@ -5,6 +5,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-21
+
 ### Fixed
 
 - A row deleted from a list on EasyAdmin 5.10.1 and later: EasyAdmin checks a
@@ -50,5 +52,6 @@ versions follow [Semantic Versioning](https://semver.org/).
   lists, the field's template and columns, in-place actions, and the
   session handling.
 
-[Unreleased]: https://github.com/janalis/easyadmin-embedded-list/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/janalis/easyadmin-embedded-list/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/janalis/easyadmin-embedded-list/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/janalis/easyadmin-embedded-list/releases/tag/v0.1.0
